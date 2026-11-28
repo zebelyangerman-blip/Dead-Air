@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>МЁРТВЫЙ ЭФИР · Чёрный канал · 1.3</title>
+<script>window.DE_PLATFORM = 'standalone';</script>
+
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg class="ui-symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+  <symbol id="icon-door" viewBox="0 0 16 16"><path d="M3 14h10M4 14V3h8v11M4 3l5 2v9M7.2 9h.4"/></symbol>
+  <symbol id="icon-console" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" rx="1"/><path d="M5 5.5v5M8 5.5v5m3-5v5M4 7h2m1 2.2h2m1-2h2"/></symbol>
+  <symbol id="icon-rack" viewBox="0 0 16 16"><rect x="3" y="2" width="10" height="12" rx="1"/><path d="M3 6h10M3 10h10M5 4h.5m-.5 4h.5m-.5 4h.5M8 4h2m-2 4h2m-2 4h2"/></symbol>
+  <symbol id="icon-glass" viewBox="0 0 16 16"><rect x="2.4" y="3" width="11.2" height="10" rx=".5"/><path d="M8 3v10m2-4 1.7-2.3M4.4 8l1.3-1.7"/></symbol>
+  <symbol id="icon-phone" viewBox="0 0 16 16"><path d="m4.6 2.5 2 3-1.4 1.4c.8 1.6 1.9 2.7 3.7 3.5l1.4-1.4 3.1 2.1c.2.2.3.7.1.9l-1 1.2c-.4.4-1 .6-1.6.5-4.5-1-7.8-4.4-8.7-8.8-.1-.5.1-1.2.5-1.6L3.7 2.5c.2-.2.7-.2.9 0Z"/></symbol>
+  <symbol id="icon-journal" viewBox="0 0 16 16"><path d="M8 4C6.1 2.6 4.2 2.5 2 3v9.4c2.5-.6 4.5-.2 6 1.1 1.5-1.3 3.5-1.7 6-1.1V3c-2.2-.5-4.1-.4-6 1Zm0 0v9.5M4 6h2m-2 2h2m4-2h2m-2 2h2"/></symbol>
+  <symbol id="icon-fan" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M7.8 7C5.3 5.1 7 2.9 9 4.8c.7.6.6 1.5.1 2.2m-.3 1.2c2.9-1.3 4 1.3 1.5 2.4-.8.4-1.6-.1-1.9-.8M7.1 8.6c-.5 3.1-3.4 2.6-2.9 0 .2-.9 1-1.2 1.8-1"/><circle cx="8" cy="8" r=".85"/></symbol>
+  <symbol id="icon-breaker" viewBox="0 0 16 16"><rect x="3" y="2" width="10" height="12" rx="1"/><path d="M8 4.5v2m0 3v2"/><rect x="5.8" y="6.5" width="4.4" height="3" rx=".65"/></symbol>
+  <symbol id="icon-demag" viewBox="0 0 16 16"><circle cx="5.4" cy="7" r="3.2"/><circle cx="10.6" cy="7" r="3.2"/><path d="M5.4 7h.1m5.1 0h.1m-7 5h8.6"/></symbol>
+  <symbol id="icon-monitor" viewBox="0 0 16 16"><rect x="2" y="2.5" width="12" height="9" rx="1.3"/><path d="M5.5 13.5h5M8 11.5v2m-3.9-8V5h3"/></symbol>
+  <symbol id="icon-purge" viewBox="0 0 16 16"><path d="M2.5 5h11m-8.6 3h6.2M6 11h4m-2-9v2m0 9v1"/></symbol>
+  <symbol id="icon-archive" viewBox="0 0 16 16"><path d="M3 6h10v7.5H3zM2 3h12v3H2zm4 5.5h4"/></symbol>
+  <symbol id="icon-settings" viewBox="0 0 16 16"><path d="M2.5 4h7m2.4 0H14M2.5 8H5m2.4 0H14M2.5 12h7m2.4 0H14"/><circle cx="10.7" cy="4" r="1.2"/><circle cx="6.2" cy="8" r="1.2"/><circle cx="10.7" cy="12" r="1.2"/></symbol>
+  <symbol id="icon-play" viewBox="0 0 16 16"><path d="m6 3.4 6.5 4.6L6 12.6Z"/></symbol>
+  <symbol id="icon-stop" viewBox="0 0 16 16"><rect x="4.5" y="4.5" width="7" height="7" rx=".8"/></symbol>
+</svg>
+<canvas id="gl"></canvas>
+<div id="vhs" class="hidden" aria-hidden="true"><canvas width="256" height="144"></canvas><span>НЕТ СИГНАЛА</span></div>
+<div id="caption-stack">
+  <div id="subtitle-line" class="hidden" aria-live="polite"></div>
+  <div id="lesson" class="hidden" aria-live="polite"></div>
+</div>
+
+<div id="hud" class="hidden">
+  <div id="hud-left"><div id="clock">00:00</div><div id="nightlabel">СМЕНА 1 · ВОЛНА-9</div>
+    <div id="ethrow">ЭФИР <div id="ethbar"><div id="ethfill"></div></div></div>
+  </div>
+  <div id="hud-right">
+    <div id="pwrrow"><span id="pwrtxt">ПИТАНИЕ 100%</span><span id="usage"></span></div>
+    <div id="pwrbar"><div id="pwrfill"></div></div>
+    <div id="devrow"><span id="door-ind">ЗАСЛОНКА·ОТКР</span><span id="lamp-ind">ЛАМПА·ВЫКЛ</span><span id="tone-ind">ТОН·ГОТОВ</span></div>
+    <div id="racktemp" class="hidden"></div>
+  </div>
+  <div id="hint"></div><div id="hoverlabel"></div>
+  <button id="montab" type="button" aria-controls="monitor" aria-expanded="false"><svg class="ui-icon" aria-hidden="true"><use href="#icon-monitor"/></svg><span>МОНИТОР НАБЛЮДЕНИЯ</span><kbd>SPACE</kbd></button>
+  <nav id="room-nav" aria-label="Позиции в аппаратной">
+    <button type="button" class="icon-control" data-pos="door" aria-label="Дверь" aria-keyshortcuts="A"><svg class="ui-icon" aria-hidden="true"><use href="#icon-door"/></svg><span>ДВЕРЬ</span><kbd>A</kbd></button>
+    <button type="button" class="icon-control" data-pos="center" aria-label="Пульт" aria-keyshortcuts="S"><svg class="ui-icon" aria-hidden="true"><use href="#icon-console"/></svg><span>ПУЛЬТ</span><kbd>S</kbd></button>
+    <button type="button" class="icon-control" data-pos="rack" aria-label="Стойка" aria-keyshortcuts="D"><svg class="ui-icon" aria-hidden="true"><use href="#icon-rack"/></svg><span>СТОЙКА</span><kbd>D</kbd></button>
+    <button type="button" class="icon-control" data-pos="window" aria-label="Стекло" aria-keyshortcuts="W"><svg class="ui-icon" aria-hidden="true"><use href="#icon-glass"/></svg><span>СТЕКЛО</span><kbd>W</kbd></button>
+  </nav>
+  <div id="desk-actions">
+    <button id="phone-button" type="button" class="icon-control"><svg class="ui-icon" aria-hidden="true"><use href="#icon-phone"/></svg><span>ТРУБКА</span><kbd>ENTER</kbd></button>
+    <button id="journal-button" type="button" class="icon-control"><svg class="ui-icon" aria-hidden="true"><use href="#icon-journal"/></svg><span>ЖУРНАЛ</span><kbd>J</kbd></button>
+  </div>
+  <div id="rack-actions" class="hidden">
+    <button id="fan-button" type="button" class="icon-control"><svg class="ui-icon" aria-hidden="true"><use href="#icon-fan"/></svg><span id="fan-label">ОРБИТА-2 · ВКЛ</span><kbd>F</kbd></button>
+    <button id="breaker-button" type="button" class="icon-control"><svg class="ui-icon" aria-hidden="true"><use href="#icon-breaker"/></svg><span>АВТОМАТ</span><kbd>B</kbd></button>
+    <button id="demag-button" type="button" class="icon-control"><b aria-hidden="true"></b><svg class="ui-icon" aria-hidden="true"><use href="#icon-demag"/></svg><span>СТОП / ДЕМАГ</span><kbd>G</kbd></button>
+  </div>
+</div>
+
+<div id="monitor" inert>
+  <div id="monframe">
+    <div id="monhead"><span id="camname">КАН.1 — СТУДИЯ А</span><span id="rec"><i></i>REC</span><span id="timestamp">17.11.1996 00:00:00</span></div>
+    <div id="monimage">
+    <canvas id="camview" width="800" height="450"></canvas>
+    <div id="scanlines"></div>
+    <div id="cammap" role="group" aria-label="План этажа Волны-9 и камеры наблюдения">
+      <svg viewBox="0 0 300 210" aria-hidden="true" focusable="false">
+        <defs><pattern id="plan-grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M0 10V0H10"/></pattern></defs>
+        <rect class="plan-paper" x="1" y="1" width="298" height="208" fill="url(#plan-grid)"/>
+        <g class="plan-rooms">
+          <path d="M90 57V23h70v34h-22m-25 0H90M93 26h21m-21 3h13"/>
+          <path d="M193 55V23h72v32h-24m-25 0h-23m50-29h19v13"/>
+          <path d="M88 85h20m24 0h25v28h-16m-26 0H89V97m6 13h16"/>
+          <path d="M38 79V51h45v28h-8m-19 0H38m3-25h11m42 42h11"/>
+          <path d="M6 96h49v34H6zM9 125h9m-9-3h6"/>
+          <path d="M172 86h25m21 0h16v30h-11m-33 0h-18V98m56-9v21m-3-18h6m-6 4h6m-6 4h6m-6 4h6"/>
+          <path d="M87 160v-29h52m12 0v29h-13m-20 0H87m3-3h10"/>
+        </g>
+        <g class="plan-links">
+          <path data-link="1-2" d="M124 57v28"/>
+          <path data-link="1-4" d="M160 40h33"/>
+          <path data-link="2-3" d="M88 91h-7L66 79"/>
+          <path data-link="2-5" d="M157 98h15"/>
+          <path data-link="3-6" d="M38 67h-8v29"/>
+          <path data-link="4-5" d="M227 55v12l-20 19"/>
+          <path data-link="5-8" d="M200 116l-21 21h-28"/>
+          <path d="M128 160v12h-18v14h10"/>
+        </g>
+        <path class="plan-duct" d="M248 114h37v68h-59m22-62h31v56h-35v12h-18m22-74v6"/>
+        <g class="plan-station">
+          <rect x="120" y="175" width="106" height="26" rx="1"/>
+          <path d="M120 186h11a11 11 0 0 0-11-11m106 7h-9m9 3h-9m9 3h-9m9 3h-9"/>
+          <text x="173" y="191" text-anchor="middle">[ ВЫ · АПП. №2 ]</text>
+        </g>
+        <g class="plan-key"><text x="8" y="14">ВОЛНА–9 / ЭТАЖ 01</text><text x="116" y="170">ДВЕРЬ</text></g>
+        <path class="plan-guide" d="M7 187v15h19m-19-7h12m-4 4v3m6-5v5m5-3v3M271 15h20v13m-7-8 3-5 3 5"/>
+      </svg>
+    </div>
+    </div>
+    <div id="monfoot">
+      <div id="sigrow">СИГНАЛ <div id="sigbar"><div id="sigfill"></div></div></div>
+      <span id="monpower">ПИТАНИЕ 100%</span>
+      <button id="purge" type="button"><b class="icon-control"><svg class="ui-icon" aria-hidden="true"><use href="#icon-purge"/></svg>ОЧИСТКА КАНАЛА</b><i>удерживать <kbd>R</kbd></i><span id="purgering"></span></button>
+      <button id="mon-close" type="button">В АППАРАТНУЮ <kbd>SPACE</kbd></button>
+    </div>
+  </div>
+</div>
+
+<div id="live-cues" class="hidden">
+  <div id="toasts" aria-live="polite"></div>
+  <div id="cues" aria-live="polite"><span id="cue-door" hidden></span><span id="cue-vent" hidden></span><span id="cue-signal" hidden></span><span id="cue-editor" hidden></span><span id="cue-breaker" hidden></span><span id="cue-silence" hidden></span></div>
+</div>
+
+<section id="disclaimer" class="screen hidden" role="dialog" aria-modal="true" aria-labelledby="disclaimer-title" aria-describedby="disclaimer-copy">
+  <div class="disclaimer-plate">
+    <div class="lang-switch" role="group" aria-label="Язык"><button type="button" data-lang="ru">RU</button><button type="button" data-lang="en">EN</button></div>
+    <h2 id="disclaimer-title"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3.5" y="13" width="4.5" height="6" rx="1"/><rect x="16" y="13" width="4.5" height="6" rx="1"/></svg>ВНИМАНИЕ</h2>
+    <p id="disclaimer-copy">Для полного погружения и точного определения направления звуков рекомендуется играть в наушниках. В игре присутствуют резкие звуки и вспышки света (безопасный режим без вспышек: <code>?safe=1</code>).</p>
+    <button id="disclaimer-accept" type="button">ПРИНЯТЬ И ПРОДОЛЖИТЬ</button>
+  </div>
+</section>
+
+<div id="menu" class="screen hidden">
+  <div id="menu-inner">
+    <h1 id="title">МЁРТВЫЙ<span>ЭФИР</span></h1>
+    <p id="subtitle">ЧЁРНЫЙ КАНАЛ · <span class="release-badge">1.3</span></p>
+    <div class="menu-actions"><button type="button" id="btn-start">НОВАЯ ИГРА</button><button type="button" id="btn-continue" disabled>ПРОДОЛЖИТЬ</button></div>
+  </div>
+  <nav id="menu-tools" aria-label="Служебные разделы"><button id="btn-archive" type="button" class="icon-control"><svg class="ui-icon" aria-hidden="true"><use href="#icon-archive"/></svg>АРХИВ</button><button id="btn-settings" type="button" class="icon-control"><svg class="ui-icon" aria-hidden="true"><use href="#icon-settings"/></svg>НАСТРОЙКИ</button></nav>
+</div>
+
+<div id="confirm-new" class="screen hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+  <section class="settings-plate"><h2 id="confirm-title">Начать смену заново?</h2><p>Текущий прогресс будет сброшен. Открытые записи Архива сохранятся.</p>
+    <div class="setting-actions"><button type="button" id="confirm-start">НАЧАТЬ ЗАНОВО</button><button type="button" id="confirm-cancel">ОТМЕНА</button></div>
+  </section>
+</div>
+<div id="settings" class="screen hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+  <section class="settings-plate">
+    <h2 id="settings-title">Настройки</h2>
+    <div class="language-setting"><span>Язык</span><div class="lang-switch" role="group" aria-label="Язык"><button type="button" data-lang="ru">RU</button><button type="button" data-lang="en">EN</button></div></div>
+    <label>Озвучка <select id="voice-lang"><option value="auto">По языку интерфейса</option><option value="ru">Оригинал (RU) + субтитры</option></select></label>
+    <label>Громкость <span><input type="range" id="vol" min="0" max="100" value="80"><output id="volval">80</output></span></label>
+    <label>Графика <select id="quality"><option value="auto">Авто</option><option value="low">Низкое</option><option value="med">Среднее</option><option value="high">Высокое</option></select></label>
+    <details><summary>Режим смены</summary><label>Сложность <select id="difficulty"><option value="1">Стандарт · Оператор</option><option value="0">Стажёр</option><option value="2">Гл. инженер</option></select></label></details>
+    <label class="cue-setting"><input type="checkbox" id="hints"> Визуальные сигналы (для игры без звука)</label>
+    <div class="setting-actions"><button type="button" id="settings-back">НАЗАД</button></div>
+  </section>
+</div>
+
+<div id="archive" class="screen hidden">
+  <section class="archive-case" aria-labelledby="archive-title">
+    <header class="archive-head"><div><p>ВОЛНА–9 · АППАРАТНАЯ №2</p><h2 id="archive-title">Контрольные записи</h2></div><button id="archive-back">В МЕНЮ</button></header>
+    <div class="archive-grid">
+      <nav id="archive-list" aria-label="Записи станции"></nav>
+      <article id="archive-body" aria-live="polite">
+        <p id="archive-code"></p><h3 id="archive-name"></h3><p id="archive-text"></p>
+        <blockquote id="archive-transcript" hidden></blockquote>
+        <button id="archive-play" class="icon-control" type="button" hidden><svg class="ui-icon" aria-hidden="true"><use href="#icon-play"/></svg><span id="archive-play-label">ПРОСЛУШАТЬ</span></button>
+      </article>
+    </div>
+    <form id="archive-unlock" hidden><label for="archive-pin">КОД ВХОДА Б</label><input id="archive-pin" inputmode="numeric" maxlength="4" autocomplete="off" pattern="[0-9]{4}"><button>ПРОВЕРИТЬ</button><output id="archive-result" aria-live="polite"></output></form>
+    <button id="archive-replay" type="button" hidden title="Служебный выход Б" aria-label="Воспроизвести Копию Б на отметке 06:12">06:12 <i></i></button>
+    <p class="archive-foot">Записи открываются после смен. Звонок сохраняется, если снять трубку.</p>
+  </section>
+</div>
+
+<section id="interlude" class="hidden" aria-label="Вечерняя запись">
+  <div id="intro-clock"></div>
+  <button id="intro-listen" type="button"></button>
+</section>
+
+<div id="journal" class="screen hidden" role="dialog" aria-modal="true" aria-labelledby="journal-title">
+  <section class="journal-spread"><div><p id="journal-date"></p><h2 id="journal-title"></h2><p id="journal-text"></p></div>
+  <div><p id="journal-note"></p><nav><button id="journal-prev" aria-label="Предыдущая страница">←</button><span id="journal-page"></span><button id="journal-next" aria-label="Следующая страница">→</button></nav><button id="journal-close">ЗАКРЫТЬ ЖУРНАЛ</button></div></section>
+</div>
+
+<div id="pause" class="screen hidden">
+  <div class="panel">
+    <h2>ПАУЗА · ЭФИР УДЕРЖИВАЕТСЯ</h2>
+    <button id="btn-resume">ПРОДОЛЖИТЬ</button>
+    <button id="btn-restart">НАЧАТЬ СМЕНУ ЗАНОВО</button>
+    <button id="btn-quit">ВЫЙТИ В МЕНЮ</button>
+    <div class="menu-row small">
+      <label>ГРОМКОСТЬ <input type="range" id="vol2" min="0" max="100" value="80"></label>
+      <button type="button" id="pause-settings" class="icon-control"><svg class="ui-icon" aria-hidden="true"><use href="#icon-settings"/></svg>НАСТРОЙКИ</button>
+    </div>
+  </div>
+</div>
+
+<div id="dead" class="screen hidden">
+  <div class="panel dead">
+    <h2 class="glitchtxt">СИГНАЛ ПОТЕРЯН</h2>
+    <div id="dead-cause"></div><div id="dead-stats" class="stats"></div>
+    <button id="btn-retry">ПОВТОРИТЬ СМЕНУ</button><button id="btn-menu">В МЕНЮ</button>
+    <button id="btn-rewarded" type="button" hidden>+10% РЕЗЕРВ ПИТАНИЯ НА ПОВТОР (РЕКЛАМА)</button>
+  </div>
+</div>
+
+<div id="win" class="screen hidden">
+  <div class="panel winp">
+    <h2 id="win-title">06:00 — ЭФИР УДЕРЖАН</h2>
+    <div id="win-rank"></div><div id="win-stats" class="stats"></div><div id="win-note"></div>
+    <button id="btn-next">СЛЕДУЮЩАЯ СМЕНА →</button><button id="btn-menu2">В МЕНЮ</button>
+  </div>
+</div>
+
+<div id="finale" class="screen hidden">
+  <canvas id="fincanvas" width="800" height="450"></canvas>
+  <div id="finchapter" class="hidden"></div>
+  <div id="fintext" class="hidden"></div>
+  <div id="finhint">НАЖМИ ПРОБЕЛ / КЛИК — ДАЛЬШЕ</div>
+  <button id="finskip">ПРОПУСТИТЬ ФИНАЛ</button>
+</div>
+<section id="credits" class="screen hidden" aria-label="Титры">
+  <div><h2>МЁРТВЫЙ ЭФИР</h2><p>ЧЁРНЫЙ КАНАЛ</p><p class="credits-detail">«Волна-9» · аппаратная № 2<br>Эфир завершён</p></div>
+  <button id="credits-skip" type="button">ПРОПУСТИТЬ ТИТРЫ</button>
+</section>
+<div id="post-credits-dark" class="screen hidden" aria-hidden="true"></div>
+<div id="telemetry" class="screen hidden" aria-label="Исходящая телеметрия">
+  <canvas id="telemetry-canvas" width="960" height="540" aria-hidden="true"></canvas>
+  <div id="telemetry-lines" aria-live="polite"><span>ВОЛНА-9 · ОБРАТНЫЙ КОНТУР РАЗОМКНУТ</span><span hidden>ПЕРЕАДРЕСАЦИЯ НЕСУЩЕЙ...</span><strong hidden>РЕТРАНСЛЯТОР № 1 («МАЯК-1») — ПРИЁМ ПОДТВЕРЖДЁН</strong></div>
+</div>
+
+<div id="boot"><div>ВОЛНА-9 · ЗАПУСК ОБОРУДОВАНИЯ<span id="bootdots"></span></div><div id="bootmsg"></div></div>
+<div id="err" class="screen hidden"><div class="panel"><h2>АВАРИЯ ОБОРУДОВАНИЯ</h2><div id="errmsg"></div><button onclick="location.reload()">ПЕРЕЗАПУСТИТЬ</button></div></div>
+<noscript><div style="color:#fff;padding:40px;font-family:monospace">Для игры нужен JavaScript.</div></noscript>
+
+<script>
+window.__bootFail = function (message) {
+  document.getElementById('boot').classList.add('hidden');
+  document.getElementById('errmsg').textContent = message;
+  document.getElementById('err').classList.remove('hidden');
+};
+const gameFiles = [
+  'js/core.js', 'js/i18n.js', 'js/platform.js', 'lib/three.min.js', 'js/audio-bank.js', 'js/audio-voice-en.js',
+  'js/audio.js', 'js/story.js', 'js/postfx.js', 'js/world1.js', 'js/fixtures.js',
+  'js/creatures.js', 'js/world2.js', 'js/world3.js', 'js/cams1.js', 'js/cam-scenes.js',
+  'js/cams2.js', 'js/game1.js', 'js/game2.js'
+];
+(async function () {
+  try {
+    for (const file of gameFiles) {
+      await new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = file;
+        script.onload = resolve;
+        script.onerror = () => reject(new Error(window.DE?.t?.('Не удалось загрузить {file}. Распакуйте архив целиком.', {file}) || file));
+        document.head.append(script);
+      });
+    }
+    await window.DE.boot();
+  } catch (error) {
+    if (document.getElementById('err').classList.contains('hidden')) {
+      window.__bootFail(window.DE?.t?.('Ошибка запуска: {detail}', {detail: error.message}) || error.message);
+    }
+  }
+})();
+</script>
+</body>
+</html>
